@@ -24,11 +24,9 @@ export default function Dashboard() {
     fetchUsers();
   }, []);
 
-  // 🔥 FETCH CURRENT USER DATA
+  // 🔥 SAFE AUTH LISTENER (FIXED - IMPORTANT FOR VERCEL)
   useEffect(() => {
-    const fetchCurrentUser = async () => {
-      const user = auth.currentUser;
-
+    const unsubscribe = auth.onAuthStateChanged(async (user) => {
       if (!user) {
         navigate("/");
         return;
@@ -40,10 +38,10 @@ export default function Dashboard() {
       if (docSnap.exists()) {
         setCurrentUserData(docSnap.data());
       }
-    };
+    });
 
-    fetchCurrentUser();
-  }, []);
+    return () => unsubscribe();
+  }, [navigate]);
 
   // 🔥 LOGOUT
   const handleLogout = async () => {
@@ -66,17 +64,18 @@ export default function Dashboard() {
               <p className="text-gray-500 text-sm">{currentUserData.city}</p>
             </>
           )}
+
           <button
-  onClick={async () => {
-    if (auth.currentUser) {
-      await sendEmailVerification(auth.currentUser);
-      alert("Verification email sent 📩");
-    }
-  }}
-  className="bg-blue-500 text-white px-4 py-2 rounded"
->
-  Confirm
-</button>
+            onClick={async () => {
+              if (auth.currentUser) {
+                await sendEmailVerification(auth.currentUser);
+                alert("Verification email sent 📩");
+              }
+            }}
+            className="bg-blue-500 text-white px-4 py-2 rounded"
+          >
+            Confirm
+          </button>
 
           <button
             onClick={() => navigate("/profile")}
